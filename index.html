@@ -408,6 +408,85 @@
     }
     .seg-sub { font-size: 12px; color: var(--ink-soft); }
 
+    /* Attribution Evidence Cards */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) {
+      .evidence-grid { grid-template-columns: 1fr; }
+    }
+    .ev-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ev-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ev-title {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .ev-impact {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--terra);
+      background: var(--terra-soft);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+    .ev-body {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.7;
+    }
+    .ev-proof {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--rule);
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .ev-proof-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pine);
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .quote-official {
+      background: var(--paper-inset);
+      border-left: 3px solid var(--rule-strong);
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.75;
+    }
+    .quote-official cite {
+      display: block;
+      margin-top: 6px;
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
     /* Tax Breakeven Interactive Calculator */
     .calc-grid {
       display: grid;
@@ -572,8 +651,9 @@
     <span>EMPIRICAL NOTE · TW EQUITY INDEXING</span>
     <nav class="masthead-nav">
       <a href="#tracking">淨值追蹤實測</a>
-      <a href="#longterm">7.5 年分年實證</a>
-      <a href="#calculator">稅後損益兩平計算機</a>
+      <a href="#longterm">7.5 年實證</a>
+      <a href="#why-lag">為何落後與證據</a>
+      <a href="#calculator">稅後計算機</a>
       <a href="#methodology">資料與方法</a>
     </nav>
   </div>
@@ -612,9 +692,9 @@
       <div class="kpi-sub">2019/06–2026/12 年化 24.50% vs 0050 含息 24.98%</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">TISA 對 0050 實測 Beta</div>
-      <div class="kpi-val">0.999</div>
-      <div class="kpi-sub">5 日報酬迴歸幾乎等於 1，打破「5% 現金未避險」迷思</div>
+      <div class="kpi-label">官方月報 0050 持股比</div>
+      <div class="kpi-val">99.05%</div>
+      <div class="kpi-sub">2026/11/30 月報：現金僅 0.95%，5 日實測 Beta = 0.999</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">稅後損益兩平稅率</div>
@@ -692,9 +772,9 @@
       </div>
 
       <div class="myth-box">
-        <div class="myth-title">破除迷思：Beta = 0.999 的意義</div>
+        <div class="myth-title">破除迷思：不是「5% 現金拖累」，目前持股已達 99.05%</div>
         <p style="font-size:13.5px;color:var(--ink-soft);">
-          如果連結基金真的有 4%～5% 未避險現金，大漲時會少賺、大跌時應該會「少跌」。但 2025–2026 年的實測完全打臉這個假設：
+          早期規模小時現金曾達 3%～5%，但截至 2026/11/30 基金規模已突破 <strong>1,004.82 億元</strong>，最新官方月報顯示 0050 持股高達 <strong>99.05%</strong>、現金僅 <strong>0.95%</strong>，因此 5 日實測 <strong>Beta = 0.999</strong>：
         </p>
         <div class="seg-grid">
           <div class="seg-card">
@@ -709,17 +789,94 @@
           </div>
         </div>
         <p style="font-size:13.5px;color:var(--ink-soft);">
-          回檔 -27% 時 TISA 並沒有少跌，5 日報酬迴歸 <strong>Beta = 0.999</strong>。這證實元大已透過期貨將曝險補到接近 100%；每年約 0.48%～0.66% 的追蹤落後，主要來自<strong>連結基金層保管費、期貨轉倉與交易摩擦、以及申贖調度成本</strong>。
+          大漲時略微落後、回檔 -27% 時也幾乎等幅下跌。真正造成每年 <strong>0.48%～0.66%</strong> 落後的，是下面拆解的四個結構性摩擦。
         </p>
       </div>
     </div>
   </section>
 
-  <!-- SECTION 3: INTERACTIVE TAX BREAKEVEN CALCULATOR -->
+  <!-- SECTION 3: WHY IT LAGS + EVIDENCE -->
+  <section id="why-lag">
+    <div class="sec-head">
+      <div>
+        <span class="sec-num">03 / ATTRIBUTION &amp; EVIDENCE</span>
+        <h2>為什麼 TISA 會落後？四項結構性原因與一手證據</h2>
+      </div>
+    </div>
+
+    <p class="lead-p">
+      TISA 落後並不是因為投信重複收高額經理費，而是<strong>「共同基金外殼」為了提供不配息免稅與每日自動申贖，在制度上必然產生的四層摩擦</strong>。對照元大投信 2026/11/30 官方月報、SITCA 揭露費用率與 0050 逐日收盤價，可以把每年約 0.48%～0.66% 的差距一筆一筆對上：
+    </p>
+
+    <div class="evidence-grid">
+      <div class="ev-card">
+        <div class="ev-top">
+          <div class="ev-title">1. 約 1% 流動性現金部位（大漲年最明顯）</div>
+          <span class="ev-impact">約 -0.2% ~ -0.5%/年</span>
+        </div>
+        <p class="ev-body">
+          共同基金必須隨時保留少量現金應付每日投資人申贖，無法 100% 滿倉。雖然現在現金已壓低到約 1%，但在台股強多頭年份（例如 2024 年 +48%、2025/07–2026/10 大漲 +146%），這 1% 沒參與上漲的現金就會放大成明顯的絕對點數落差。
+        </p>
+        <div class="ev-proof">
+          <span class="ev-proof-tag">證據</span>
+          <a href="https://www.yuantafunds.com/fund/download/1193%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E5%8D%93%E8%B6%8A50ETF%E9%80%A3%E7%B5%90%E5%9F%BA%E9%87%91-%E6%96%B0%E5%8F%B0%E5%B9%A3B%E9%A1%9E%E5%9E%8B%E9%85%8D%E6%81%AF%E6%9C%88%E5%A0%B1.pdf" target="_blank" rel="noopener">元大投信官方月報（2026/11/30）</a>揭露：基金總規模 1,004.82 億元，投資 0050 占 <strong>99.05%</strong>、現金占 <strong>0.95%</strong>（2026/10 月報約 98.72% / 1.28%）。在大漲 +146.1% 區間，1.0%～1.3% 現金理論拖累 <code>1.5～1.9 pp</code>，與實測落後 <code>-1.73 pp</code> 高度吻合。
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-top">
+          <div class="ev-title">2. 連結基金外殼的「第二層費用與交易成本」</div>
+          <span class="ev-impact">約 -0.11% ~ -0.13%/年</span>
+        </div>
+        <p class="ev-body">
+          投資自家 0050 雖不重複收經理費，但外殼仍須負擔保管費（0.01%）、非主基金部位經理費，以及<strong>因應每日申購贖回在市場買賣 0050 產生的券商手續費、買賣價差與賣出 ETF 的 0.1% 證交稅</strong>，直接從基金淨值內扣。
+        </p>
+        <div class="ev-proof">
+          <span class="ev-proof-tag">證據</span>
+          SITCA / <a href="https://ifa.ai/fund/75970963/75970963C" target="_blank" rel="noopener">基金費用率揭露</a>顯示，連結基金本身（主基金之外）的年度總費用率在 2024 年為 <strong>0.13%</strong>、2025 年為 <strong>0.11%</strong>。元大月報第 2 頁亦載明：「保管費仍依各基金規模計收（逾 100 億為 0.01%），受益人應負擔之費用包括各基金及所投資主基金之相關費用。」
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-top">
+          <div class="ev-title">3. 0050 除息到發放日的「應收股利空窗」</div>
+          <span class="ev-impact">實測 -0.23 pp（-0.09%/年）</span>
+        </div>
+        <p class="ev-body">
+          連結基金自己也是 0050 的受益人：0050 除息後，連結基金同樣要等 <strong>18～20 天</strong> 才會拿到現金股利去再買 0050。這段期間股利停在帳上「應收股利」不參與漲跌，而理論含息基準是假設除息日當下瞬間 100% 再投入。
+        </p>
+        <div class="ev-proof">
+          <span class="ev-proof-tag">實測</span>
+          TISA 成立後三次除息空窗期間，0050 股價全數上漲：<code>2025/07/21→08/08</code>（18 天，50.90→52.45，<strong>+3.05%</strong>）、<code>2026/01/22→02/11</code>（20 天，71.80→77.20，<strong>+7.52%</strong>）、<code>2026/07/21→08/10</code>（20 天，102.50→104.25，<strong>+1.71%</strong>）。以 2025/07/01–2026/12/15 模擬，光是發放日空窗就造成 <strong>-0.23 pp</strong>（年化 -0.09%）落差。
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-top">
+          <div class="ev-title">4. 淨申購流入與 T+0/T+1 執行時間差</div>
+          <span class="ev-impact">強多頭年加劇稀釋</span>
+        </div>
+        <p class="ev-body">
+          投資人於營業日 13:30 前申購，是按當日收盤淨值計價，但實際入帳與經理人進場買滿 0050 之間存在執行時間差。在 TISA 上路初期、定期定額新資金大量淨流入又遇上台股急漲時，更容易出現微幅稀釋（這也解釋為何大漲年 2024、2026 各落後 -1.00%，溫和年 2020、2021、2023 反而沒有落後）。
+        </p>
+        <div class="ev-proof">
+          <span class="ev-proof-tag">證據</span>
+          元大月報第 2 頁另載明「反稀釋費用」條款（單日大額申購最高得收 2% 歸入基金資產），正是為了防止大額申購的進場交易與時間差成本過度稀釋既有受益人。
+        </div>
+      </div>
+    </div>
+
+    <blockquote class="quote-official">
+      「本基金雖以連結主基金績效表現為投資目標，惟仍可能因 <strong>(1) 基金應負擔之費用；(2) 投資主基金之比重未達淨資產 100%；(3) 期貨交易等因素</strong> 影響，使本基金績效與所連結主基金績效略有差異。」
+      <cite>—— 原文引自《元大台灣卓越 50 ETF 連結基金月報》第 2 頁警語（資料日期：2026/11/30，元大投信）</cite>
+    </blockquote>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE TAX BREAKEVEN CALCULATOR -->
   <section id="calculator">
     <div class="sec-head">
       <div>
-        <span class="sec-num">03 / AFTER-TAX BREAKEVEN</span>
+        <span class="sec-num">04 / AFTER-TAX BREAKEVEN</span>
         <h2>互動試算：把股利稅與二代健保算進去，你該買哪一個？</h2>
       </div>
     </div>
@@ -794,11 +951,11 @@
     </div>
   </section>
 
-  <!-- SECTION 4: METHODOLOGY & TABLES -->
+  <!-- SECTION 5: METHODOLOGY & TABLES -->
   <section id="methodology">
     <div class="sec-head">
       <div>
-        <span class="sec-num">04 / DATA &amp; METHODOLOGY</span>
+        <span class="sec-num">05 / DATA &amp; METHODOLOGY</span>
         <h2>資料來源、除息紀錄與方法說明</h2>
       </div>
     </div>
