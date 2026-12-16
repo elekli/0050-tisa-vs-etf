@@ -732,12 +732,20 @@
 
       <div class="period-stats" id="periodStats">載入數據中…</div>
 
+      <div style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-soft);margin:4px 0 6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>A. 相對追蹤差距放大圖（TISA ÷ 0050 含息 − 1）</span>
+        <span>粗實線為 20 日移動平均，淡紅線為單日波動</span>
+      </div>
       <div class="chart-wrap" id="lineWrap">
-        <svg id="lineChart" height="270"></svg>
+        <svg id="diffChart" height="190"></svg>
         <div class="tooltip" id="tip1"></div>
       </div>
-      <div class="chart-wrap" style="margin-top: 12px;">
-        <svg id="diffChart" height="115"></svg>
+      <div style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-soft);margin:14px 0 6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>B. 同期累積淨值走勢對照（起點 = 100）</span>
+        <span>區間漲幅達 +146% 時兩線幾乎貼合，差額以右側與高點直標</span>
+      </div>
+      <div class="chart-wrap">
+        <svg id="lineChart" height="215"></svg>
       </div>
 
       <div class="callout-trap" id="trapNote"></div>
@@ -1039,6 +1047,12 @@ function renderTrackingChart(startDate) {
   const etfIdx = rows.map(r => (r.etf_adj / r0.etf_adj) * 100);
   const tisaIdx = rows.map(r => (r.tisa / r0.tisa) * 100);
   const relDiff = rows.map(r => ((r.tisa / r0.tisa) / (r.etf_adj / r0.etf_adj) - 1) * 100);
+  const relMa = relDiff.map((_, i) => {
+    const s = Math.max(0, i - 19);
+    let sum = 0;
+    for (let k = s; k <= i; k++) sum += relDiff[k];
+    return sum / (i - s + 1);
+  });
 
   const etfRet = (rN.etf_adj / r0.etf_adj - 1) * 100;
   const tisaRet = (rN.tisa / r0.tisa - 1) * 100;
@@ -1065,18 +1079,55 @@ function renderTrackingChart(startDate) {
     trapEl.innerHTML = `<strong>2026 年實測：</strong>今年歷經前 10 個月大漲與 11–12 月大幅回檔，TISA 全段相對落後 <strong>${relEnd.toFixed(2)}%</strong>（累積差 ${diffPP.toFixed(2)} 個百分點），與 2024 年多頭年的 -1.00% 落後幅度相當接近。`;
   }
 
-  // Render Top SVG
+  // Render Cumulative SVG (bottom) and Magnified Relative Diff SVG (top)
   const svg1 = document.getElementById("lineChart");
   const svg2 = document.getElementById("diffChart");
-  const W = svg1.clientWidth || 860;
-  const H1 = 270;
-  const pad = { l: 48, r: 18, t: 14, b: 26 };
+  const W = svg2.clientWidth || 860;
+  const pad = { l: 50, r: 118, t: 18, b: 26 };
   const n = rows.length;
   const x = i => pad.l + (i / (n - 1)) * (W - pad.l - pad.r);
+  const toPath = (arr, yfn) => arr.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yfn(v).toFixed(1)}`).join(" ");
 
+  // Top: Magnified Relative Tracking Diff (%) with 20d MA
+  const H2 = 190;
+  const pad2 = { l: 50, r: 118, t: 16, b: 24 };
+  const dMin = startDate === "2025-06-30" ? -1.0 : -2.0;
+  const dMax = startDate === "2025-06-30" ? 2.0 : 0.5;
+  const y2 = v => {
+    const c = Math.max(dMin, Math.min(dMax, v));
+    return pad2.t + (1 - (c - dMin) / (dMax - dMin)) * (H2 - pad2.t - pad2.b);
+  };
+  const y0 = y2(0);
+
+  let g2 = "";
+  for (let v = dMin; v <= dMax + 0.001; v += 0.5) {
+    const py = y2(v);
+    g2 += `<line x1="${pad2.l}" x2="${W - pad2.r}" y1="${py}" y2="${py}" class="${Math.abs(v) < 0.001 ? 'zero-line' : 'grid-line'}" />`;
+    g2 += `<text x="${pad2.l - 8}" y="${py + 4}" text-anchor="end" class="axis-text">${v > 0 ? '+' : ''}${v.toFixed(1)}%</text>`;
+  }
+  const ticks = [0, Math.floor(n * 0.25), Math.floor(n * 0.5), Math.floor(n * 0.75), n - 1];
+  ticks.forEach(i => {
+    g2 += `<text x="${x(i)}" y="${H2 - 5}" text-anchor="middle" class="axis-text">${rows[i].d.slice(0, 7)}</text>`;
+  });
+  const relPath = toPath(relDiff, y2);
+  const maPath = toPath(relMa, y2);
+  const area = `${maPath} L${x(n - 1).toFixed(1)},${y0.toFixed(1)} L${x(0).toFixed(1)},${y0.toFixed(1)} Z`;
+  g2 += `<path d="${area}" fill="var(--terra)" opacity="0.12" />`;
+  g2 += `<path d="${relPath}" fill="none" stroke="var(--terra)" stroke-width="1" opacity="0.38" />`;
+  g2 += `<path d="${maPath}" fill="none" stroke="var(--terra)" stroke-width="2.4" />`;
+  const ex = x(n - 1), eyMa = y2(relMa[n - 1]);
+  g2 += `<circle cx="${ex}" cy="${eyMa}" r="3.5" fill="var(--terra)" />`;
+  g2 += `<text x="${ex + 8}" y="${eyMa + 4}" class="axis-text" style="fill:var(--terra);font-weight:700">20日均 ${relMa[n - 1] >= 0 ? '+' : ''}${relMa[n - 1].toFixed(2)}%</text>`;
+  g2 += `<text x="${ex + 8}" y="${y0 + 4}" class="axis-text" style="fill:var(--ink-soft)">0.0% 基準</text>`;
+  g2 += `<line id="hl2" x1="0" x2="0" y1="${pad2.t}" y2="${H2 - pad2.b}" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="2 2" style="display:none" />`;
+  svg2.setAttribute("viewBox", `0 0 ${W} ${H2}`);
+  svg2.innerHTML = g2;
+
+  // Bottom: Cumulative index with direct end & peak labels
+  const H1 = 215;
   const allY = etfIdx.concat(tisaIdx);
-  const yMin = Math.floor(Math.min(...allY) / 15) * 15;
-  const yMax = Math.ceil(Math.max(...allY) / 15) * 15;
+  const yMin = Math.floor(Math.min(...allY) / 10) * 10;
+  const yMax = Math.ceil(Math.max(...allY) / 10) * 10;
   const y1 = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H1 - pad.t - pad.b);
 
   let g1 = "";
@@ -1086,43 +1137,24 @@ function renderTrackingChart(startDate) {
     g1 += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${py}" y2="${py}" class="grid-line" />`;
     g1 += `<text x="${pad.l - 8}" y="${py + 4}" text-anchor="end" class="axis-text">${v}</text>`;
   }
-
-  const ticks = [0, Math.floor(n * 0.25), Math.floor(n * 0.5), Math.floor(n * 0.75), n - 1];
   ticks.forEach(i => {
-    const px = x(i);
-    g1 += `<text x="${px}" y="${H1 - 6}" text-anchor="middle" class="axis-text">${rows[i].d.slice(0, 7)}</text>`;
+    g1 += `<text x="${x(i)}" y="${H1 - 6}" text-anchor="middle" class="axis-text">${rows[i].d.slice(0, 7)}</text>`;
   });
-
-  const toPath = arr => arr.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y1(v).toFixed(1)}`).join(" ");
-  g1 += `<path d="${toPath(etfIdx)}" fill="none" stroke="var(--pine)" stroke-width="2.2" />`;
-  g1 += `<path d="${toPath(tisaIdx)}" fill="none" stroke="var(--ochre)" stroke-width="2" stroke-dasharray="5 3" />`;
+  g1 += `<path d="${toPath(etfIdx, y1)}" fill="none" stroke="var(--pine)" stroke-width="2.2" />`;
+  g1 += `<path d="${toPath(tisaIdx, y1)}" fill="none" stroke="var(--ochre)" stroke-width="1.9" stroke-dasharray="4 3" />`;
+  const eyE = y1(etfIdx[n - 1]), eyT = y1(tisaIdx[n - 1]);
+  g1 += `<circle cx="${ex}" cy="${eyE}" r="3" fill="var(--pine)" />`;
+  g1 += `<circle cx="${ex}" cy="${eyT}" r="3" fill="var(--ochre)" />`;
+  g1 += `<text x="${ex + 8}" y="${eyE - 5}" class="axis-text" style="fill:var(--pine);font-weight:600">0050 ${etfIdx[n - 1].toFixed(1)}</text>`;
+  g1 += `<text x="${ex + 8}" y="${eyT + 11}" class="axis-text" style="fill:var(--ochre);font-weight:600">TISA ${tisaIdx[n - 1].toFixed(1)}</text>`;
+  let pkI = 0;
+  for (let i = 1; i < n; i++) if (etfIdx[i] > etfIdx[pkI]) pkI = i;
+  const px = x(pkI), pyPk = y1(etfIdx[pkI]), pkDiff = tisaIdx[pkI] - etfIdx[pkI];
+  g1 += `<circle cx="${px}" cy="${pyPk}" r="3" fill="var(--ink)" />`;
+  g1 += `<text x="${px - 6}" y="${pyPk - 6}" text-anchor="end" class="axis-text" style="fill:var(--ink);font-weight:600">高點 ${rows[pkI].d.slice(5)}：差 ${pkDiff >= 0 ? '+' : ''}${pkDiff.toFixed(1)} pt</text>`;
   g1 += `<line id="hl1" x1="0" x2="0" y1="${pad.t}" y2="${H1 - pad.b}" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="2 2" style="display:none" />`;
   svg1.setAttribute("viewBox", `0 0 ${W} ${H1}`);
   svg1.innerHTML = g1;
-
-  // Render Bottom Diff SVG
-  const H2 = 115;
-  const pad2 = { l: 48, r: 18, t: 10, b: 18 };
-  const dMin = Math.min(-1.5, Math.floor(Math.min(...relDiff) * 2) / 2);
-  const dMax = Math.max(0.5, Math.ceil(Math.max(...relDiff) * 2) / 2);
-  const y2 = v => pad2.t + (1 - (v - dMin) / (dMax - dMin)) * (H2 - pad2.t - pad2.b);
-  const y0 = y2(0);
-
-  let g2 = "";
-  for (let v = Math.ceil(dMin * 2) / 2; v <= dMax; v += 0.5) {
-    const py = y2(v);
-    g2 += `<line x1="${pad2.l}" x2="${W - pad2.r}" y1="${py}" y2="${py}" class="${Math.abs(v) < 0.001 ? 'zero-line' : 'grid-line'}" />`;
-    if (Math.abs(v * 2) % 2 === 0 || Math.abs(v - dMin) < 0.01 || Math.abs(v - dMax) < 0.01) {
-      g2 += `<text x="${pad2.l - 8}" y="${py + 4}" text-anchor="end" class="axis-text">${v > 0 ? '+' : ''}${v.toFixed(1)}%</text>`;
-    }
-  }
-  const relPath = relDiff.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y2(v).toFixed(1)}`).join(" ");
-  const area = `${relPath} L${x(n - 1).toFixed(1)},${y0.toFixed(1)} L${x(0).toFixed(1)},${y0.toFixed(1)} Z`;
-  g2 += `<path d="${area}" fill="var(--terra)" opacity="0.14" />`;
-  g2 += `<path d="${relPath}" fill="none" stroke="var(--terra)" stroke-width="1.7" />`;
-  g2 += `<line id="hl2" x1="0" x2="0" y1="${pad2.t}" y2="${H2 - pad2.b}" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="2 2" style="display:none" />`;
-  svg2.setAttribute("viewBox", `0 0 ${W} ${H2}`);
-  svg2.innerHTML = g2;
 
   // Hover
   const tip = document.getElementById("tip1");
