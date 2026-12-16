@@ -206,8 +206,8 @@
       margin-top: 6px;
       line-height: 1.45;
     }
-    .c-terra { color: var(--terra); }
-    .c-pine { color: var(--pine); }
+    .c-terra { color: var(--pine); }
+    .c-pine { color: var(--terra); }
     .c-ochre { color: var(--ochre); }
 
     /* Sections */
@@ -442,8 +442,8 @@
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 600;
-      color: var(--terra);
-      background: var(--terra-soft);
+      color: var(--pine);
+      background: var(--pine-soft);
       padding: 3px 8px;
       white-space: nowrap;
     }
@@ -572,8 +572,8 @@
       letter-spacing: 0.05em;
       margin-bottom: 10px;
     }
-    .badge-tisa { background: var(--pine-soft); color: var(--pine); }
-    .badge-etf { background: var(--terra-soft); color: var(--terra); }
+    .badge-tisa { background: var(--terra-soft); color: var(--terra); }
+    .badge-etf { background: var(--pine-soft); color: var(--pine); }
     .badge-tie { background: var(--ochre-soft); color: var(--ochre); }
     .result-headline {
       font-family: var(--font-serif);
@@ -724,9 +724,9 @@
     <div class="card">
       <div class="chart-bar">
         <div class="legend">
-          <span class="leg-item"><span class="swatch" style="background: var(--pine);"></span>0050 股息再投入（稅前基準）</span>
+          <span class="leg-item"><span class="swatch" style="background: var(--slate);"></span>0050 股息再投入（稅前基準）</span>
           <span class="leg-item"><span class="swatch-dashed"></span>0050 TISA 連結基金（ACYT209）</span>
-          <span class="leg-item"><span class="swatch" style="background: var(--terra);"></span>相對追蹤差距（下圖，%）</span>
+          <span class="leg-item"><span class="swatch" style="background: var(--pine);"></span>相對追蹤差距 20 日均線（落後為綠、領先為紅）</span>
         </div>
       </div>
 
@@ -734,7 +734,7 @@
 
       <div style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-soft);margin:4px 0 6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
         <span>A. 相對追蹤差距放大圖（TISA ÷ 0050 含息 − 1）</span>
-        <span>粗實線為 20 日移動平均，淡紅線為單日波動</span>
+        <span>粗實線為 20 日移動平均，淡色線為單日波動（紅領先、綠落後）</span>
       </div>
       <div class="chart-wrap" id="lineWrap">
         <svg id="diffChart" height="190"></svg>
@@ -1074,7 +1074,7 @@ function renderTrackingChart(startDate) {
   if (startDate === "2025-06-30") {
     trapEl.innerHTML = `<strong>注意這個單日溢價陷阱：</strong>2025/06/30 當天 0050 收盤價溢價約 1.4%，導致隔天（07/01）相對差距瞬間跳升至 <strong>+1.27%</strong>。這純粹是起點當日的市價雜訊，而非 TISA 的超額報酬；之後相對差距曲線其實一路緩步往下走。`;
   } else if (startDate === "2025-07-01") {
-    trapEl.innerHTML = `<strong>乾淨基準（推薦）：</strong>避開 2025/06/30 單日溢價後，TISA 與 0050 含息走勢幾乎貼合，但下方紅色相對差距線呈現穩定的微幅向下漂移，截至 ${rN.d} 累積相對落後 <strong>${relEnd.toFixed(2)}%</strong>（年化 <strong>${annDrag.toFixed(2)}%</strong>）。`;
+    trapEl.innerHTML = `<strong>乾淨基準（推薦）：</strong>避開 2025/06/30 單日溢價後，TISA 與 0050 含息走勢幾乎貼合，但上方綠色相對差距線呈現穩定的微幅向下漂移，截至 ${rN.d} 累積相對落後 <strong>${relEnd.toFixed(2)}%</strong>（年化 <strong>${annDrag.toFixed(2)}%</strong>）。`;
   } else {
     trapEl.innerHTML = `<strong>2026 年實測：</strong>今年歷經前 10 個月大漲與 11–12 月大幅回檔，TISA 全段相對落後 <strong>${relEnd.toFixed(2)}%</strong>（累積差 ${diffPP.toFixed(2)} 個百分點），與 2024 年多頭年的 -1.00% 落後幅度相當接近。`;
   }
@@ -1112,12 +1112,13 @@ function renderTrackingChart(startDate) {
   const relPath = toPath(relDiff, y2);
   const maPath = toPath(relMa, y2);
   const area = `${maPath} L${x(n - 1).toFixed(1)},${y0.toFixed(1)} L${x(0).toFixed(1)},${y0.toFixed(1)} Z`;
-  g2 += `<path d="${area}" fill="var(--terra)" opacity="0.12" />`;
-  g2 += `<path d="${relPath}" fill="none" stroke="var(--terra)" stroke-width="1" opacity="0.38" />`;
-  g2 += `<path d="${maPath}" fill="none" stroke="var(--terra)" stroke-width="2.4" />`;
+  const diffCol = relMa[n - 1] >= 0 ? "var(--terra)" : "var(--pine)";
+  g2 += `<path d="${area}" fill="${diffCol}" opacity="0.12" />`;
+  g2 += `<path d="${relPath}" fill="none" stroke="${diffCol}" stroke-width="1" opacity="0.38" />`;
+  g2 += `<path d="${maPath}" fill="none" stroke="${diffCol}" stroke-width="2.4" />`;
   const ex = x(n - 1), eyMa = y2(relMa[n - 1]);
-  g2 += `<circle cx="${ex}" cy="${eyMa}" r="3.5" fill="var(--terra)" />`;
-  g2 += `<text x="${ex + 8}" y="${eyMa + 4}" class="axis-text" style="fill:var(--terra);font-weight:700">20日均 ${relMa[n - 1] >= 0 ? '+' : ''}${relMa[n - 1].toFixed(2)}%</text>`;
+  g2 += `<circle cx="${ex}" cy="${eyMa}" r="3.5" fill="${diffCol}" />`;
+  g2 += `<text x="${ex + 8}" y="${eyMa + 4}" class="axis-text" style="fill:${diffCol};font-weight:700">20日均 ${relMa[n - 1] >= 0 ? '+' : ''}${relMa[n - 1].toFixed(2)}%</text>`;
   g2 += `<text x="${ex + 8}" y="${y0 + 4}" class="axis-text" style="fill:var(--ink-soft)">0.0% 基準</text>`;
   g2 += `<line id="hl2" x1="0" x2="0" y1="${pad2.t}" y2="${H2 - pad2.b}" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="2 2" style="display:none" />`;
   svg2.setAttribute("viewBox", `0 0 ${W} ${H2}`);
@@ -1140,12 +1141,12 @@ function renderTrackingChart(startDate) {
   ticks.forEach(i => {
     g1 += `<text x="${x(i)}" y="${H1 - 6}" text-anchor="middle" class="axis-text">${rows[i].d.slice(0, 7)}</text>`;
   });
-  g1 += `<path d="${toPath(etfIdx, y1)}" fill="none" stroke="var(--pine)" stroke-width="2.2" />`;
+  g1 += `<path d="${toPath(etfIdx, y1)}" fill="none" stroke="var(--slate)" stroke-width="2.2" />`;
   g1 += `<path d="${toPath(tisaIdx, y1)}" fill="none" stroke="var(--ochre)" stroke-width="1.9" stroke-dasharray="4 3" />`;
   const eyE = y1(etfIdx[n - 1]), eyT = y1(tisaIdx[n - 1]);
-  g1 += `<circle cx="${ex}" cy="${eyE}" r="3" fill="var(--pine)" />`;
+  g1 += `<circle cx="${ex}" cy="${eyE}" r="3" fill="var(--slate)" />`;
   g1 += `<circle cx="${ex}" cy="${eyT}" r="3" fill="var(--ochre)" />`;
-  g1 += `<text x="${ex + 8}" y="${eyE - 5}" class="axis-text" style="fill:var(--pine);font-weight:600">0050 ${etfIdx[n - 1].toFixed(1)}</text>`;
+  g1 += `<text x="${ex + 8}" y="${eyE - 5}" class="axis-text" style="fill:var(--slate);font-weight:600">0050 ${etfIdx[n - 1].toFixed(1)}</text>`;
   g1 += `<text x="${ex + 8}" y="${eyT + 11}" class="axis-text" style="fill:var(--ochre);font-weight:600">TISA ${tisaIdx[n - 1].toFixed(1)}</text>`;
   let pkI = 0;
   for (let i = 1; i < n; i++) if (etfIdx[i] > etfIdx[pkI]) pkI = i;
@@ -1175,7 +1176,7 @@ function renderTrackingChart(startDate) {
       <strong>${rows[idx].d}</strong><br/>
       0050 含息指數：${etfIdx[idx].toFixed(2)}<br/>
       TISA 連結指數：${tisaIdx[idx].toFixed(2)}<br/>
-      相對追蹤差距：<span style="color:${diff < 0 ? '#FF9A8B' : '#7FE3C9'}">${fmtPct(diff)}</span>
+      相對追蹤差距：<span style="color:${diff < 0 ? '#7FE3C9' : '#FF9A8B'}">${fmtPct(diff)}</span>
     `;
     tip.style.display = "block";
     tip.style.left = (px > W * 0.62 ? Math.max(8, px - 195) : px + 14) + "px";
@@ -1217,7 +1218,7 @@ function renderAnnualBars() {
     const valY = y(it.rel_pct);
     const top = Math.min(y0, valY);
     const h = Math.max(2, Math.abs(valY - y0));
-    const fill = it.rel_pct >= 0 ? "var(--pine)" : "var(--terra)";
+    const fill = it.rel_pct >= 0 ? "var(--terra)" : "var(--pine)";
     g += `<rect x="${cx - barW / 2}" y="${top}" width="${barW}" height="${h}" fill="${fill}" opacity="0.88" />`;
     const ly = it.rel_pct >= 0 ? top - 6 : top + h + 13;
     g += `<text x="${cx}" y="${ly}" text-anchor="middle" class="axis-text" style="fill:var(--ink);font-weight:600">${fmtPct(it.rel_pct)}</text>`;
